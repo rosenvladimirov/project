@@ -20,15 +20,13 @@ class ProjectProject(models.Model):
         index=True,
         help='Default location to which materials are consumed.',
     )
-    stage_ids = fields.One2many('project.task.type', compute='_compute_stage_ids')
-    material_stages = fields.Integer(compute='_compute_stage_ids')
+    consume_material = fields.Integer(compute='_compute_has_consumption')
 
     @api.multi
-    def _compute_stage_ids(self):
+    def _compute_has_consumption(self):
         for record in self:
             stage_ids = self.env['project.task.type']
             for line in record.task_ids:
                 if line.stage_id and line.stage_id.consume_material:
                     stage_ids |= line.stage_id
-            record.stage_ids = stage_ids
-            record.material_stages = len(stage_ids.ids)
+            record.consume_material = len(stage_ids.ids) > 0
