@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2016 Pedro M. Baeza <pedro.baeza@tecnativa.com>
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record model="ir.ui.view" id="bom_manage_variant_form">
+        <field name="model">bom.manage.variant</field>
+        <field name="inherit_id" ref="mrp_bom_multi_mgmt.bom_manage_variant_form"/>
+        <field name="arch" type="xml">
+            <field name="routing_id" position="after">
+                <field name="project_bom_line_id" invisible="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>

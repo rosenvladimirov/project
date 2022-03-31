@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="project_mrp.project_variant_bom_document">
+            <t t-call="web.external_layout">
+                <t t-set="product_type_id" t-value="False"/>
+                <div class="page">
+                    <div class="row">
+                        <div class="o_bulgaria_name">
+                            <div class="col-xs-8">
+                                <h4>
+                                    <span t-field="o.display_name"/>
+                                </h4>
+                            </div>
+                            <div class="col-xs-4">
+                                <h5 t-if="code">
+                                    <span t-field="o.code"/>
+                                </h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt8 mb8">
+                        <div class="col-xs-12">
+                            <table style="width: 100%;" class="table table-condensed">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            #
+                                        </th>
+                                        <th>
+                                            Type/Material
+                                        </th>
+                                        <th>
+                                            Used Product material
+                                        </th>
+                                        <th>
+                                            Quantity
+                                        </th>
+                                        <th>
+                                            UoM
+                                        </th>
+                                        <th>
+                                            Description/Used in Produced Variant
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+<!--                                    <tr>-->
+<!--                                        <td colspan="100" class="text-center">-->
+<!--                                            <strong>Instruction</strong>-->
+<!--                                        </td>-->
+<!--                                    </tr>-->
+                                    <t t-foreach="o.project_bom_line_ids.sorted(lambda r: r.product_type_id.sequence)" t-as="line">
+                                        <t t-if="line.product_type_id != product_type_id">
+                                            <t t-set="product_type_id" t-value="line.product_type_id"/>
+                                            <tr>
+                                                <td></td>
+                                                <td colspan="100" class="text-center">
+                                                    <strong><span t-field="line.product_type_id"/></strong>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr>
+                                            <td>
+                                                <t t-esc="line_index+1"/>
+                                            </td>
+                                            <td colspan="2">
+                                                <strong><span t-field="line.product_tmpl_id"/></strong>
+                                            </td>
+                                            <td>
+                                                <span t-field="line.product_qty"/>
+                                            </td>
+                                            <td>
+                                                <span t-field="line.product_uom_id"/>
+                                            </td>
+                                            <td>
+                                                <span t-field="line.description"/>
+                                            </td>
+                                        </tr>
+                                        <t t-foreach="line.bom_line_ids" t-as="bom">
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="line_index+1"/>.<t t-esc="bom_index+1"/>
+                                                </td>
+                                                <td colspan="2">
+                                                    <span t-esc="bom.product_id.display_name"/>
+                                                </td>
+                                                <td>
+                                                    <span t-field="bom.product_qty"/>
+                                                </td>
+                                                <td>
+                                                    <span t-field="bom.product_uom_id"/>
+                                                </td>
+                                                <td>
+                                                    <t t-if="bom.attribute_value_ids">
+                                                        <t t-foreach="bom.attribute_value_ids.sorted(lambda r: r.attribute_id.sequence)" t-as="attribute">
+                                                            <t t-esc="attribute.display_name"/>
+                                                            <br/>
+                                                        </t>
+                                                    </t>
+                                                </td>
+                                            </tr>
+                                            <t t-foreach="line.operation_ids.filtered(lambda r: r.product_id == bom.product_id and len(list(set(r.attribute_value_ids.ids) &amp; set(bom.attribute_value_ids.ids))) > 0)" t-as="operation">
+                                                <tr>
+                                                    <td>
+                                                        <t t-esc="line_index+1"/>.<t t-esc="operation_index+1"/>
+                                                    </td>
+                                                    <td colspan="2">
+                                                        <span t-field="operation.display_name"/>
+                                                    </td>
+                                                    <td>
+                                                        <span t-field="operation.product_qty"/>
+                                                    </td>
+                                                    <td>
+                                                        <span t-field="operation.product_uom_id"/>
+                                                    </td>
+                                                    <td>
+                                                        <span t-field="operation.description"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+        <template id="project_mrp.project_bom_qweb">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="project_mrp.project_variant_bom_document"/>
+                </t>
+            </t>
+        </template>
+        <report
+          id="project_mrp.project_bom_qweb_report"
+          model="project.mrp.bom"
+          string="Project BOM"
+          report_type="qweb-pdf"
+          name="project_mrp.project_bom_qweb"
+          file="project_mrp.project_bom_qweb"
+        />
+    </data>
+</odoo>

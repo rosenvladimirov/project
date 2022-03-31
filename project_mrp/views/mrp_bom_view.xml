@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_bom_form_multi_view" model="ir.ui.view">
+        <field name="name">mrp.bom.multi.form</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="export_to_project"
+                        icon="fa-exchange"
+                        class="oe_stat_button"
+                        string="Export to project"
+                        type="object"
+                        attrs="{'invisible': [('child_bom_line_ids', '!=', [])]}"/>
+            </xpath>
+            <field name="code" position="after">
+                <field name="version" widget="mask" data-inputmask="'mask': '99.99'"/>
+            </field>
+        </field>
+    </record>
+</odoo>
