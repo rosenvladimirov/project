@@ -15,6 +15,11 @@
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">
+                            <button name="%(project_mrp.act_open_bom_by_operation)d"
+                                icon="fa-battery-full"
+                                class="oe_stat_button"
+                                string="Bom from operation"
+                                type="action" context="{'default_project_mrp_bom_id': active_id}"/>
                             <button name="toggle_active" type="object"
                                     class="oe_stat_button" icon="fa-archive">
                                 <field name="active" widget="boolean_button"
@@ -32,6 +37,7 @@
                             <group>
                                 <field name="product_tmpl_id" context="{'default_type': 'product'}"/>
                                 <field name="product_id" groups="product.group_product_variant" context="{'default_type': 'product'}"/>
+                                <field name="task_id" options="{'no_create': True}"/>
                                 <label for="product_qty" string="Quantity"/>
                                 <div class="o_row">
                                     <field name="product_qty"/>
@@ -42,7 +48,9 @@
                                 <field name="code"/>
                                 <field name="version" widget="mask" data-inputmask="'mask': '99.99'"/>
                                 <field name="bom_id" readonly="1" options="{'no_create': True}"/>
+                                <field name="routing_id"/>
                                 <field name="bom_ids" readonly="1" widget="many2many_tags" options="{'open_view': True}"/>
+                                <field name="copy_from_bom_id" domain="[('id', 'in', bom_ids)]"/>
                                 <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
                                 <field name="currency_id" invisible="1"/>
                             </group>
@@ -62,10 +70,11 @@
                                         <field name="product_uom_id" options="{'no_open':True,'no_create':True}" groups="product.group_uom"/>
                                         <field name="attribute_value_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('product_ids.product_tmpl_id', '=', parent.product_tmpl_id)]" groups="product.group_product_variant" invisible="1"/>
                                         <field name="description"/>
-                                        <field name="ready_for_bom"/>
-                                        <field name="currency_id" invisible="1"/>
                                         <button name="operation_bom_line" icon="fa-sliders" type="object"/>
                                         <button name="transfer_bom_line" icon="fa-clone" type="object"/>
+                                        <field name="ready_for_bom"/>
+                                        <field name="copy_from_bom_id" readonly="1"/>
+                                        <field name="currency_id" invisible="1"/>
                                     </tree>
                                 </field>
                                 <group class="oe_subtotal_footer oe_right">
@@ -98,6 +107,7 @@
                 <tree string="Bill of Materials" default_order="product_tmpl_id">
                     <field name="active" invisible="1"/>
                     <field name="sequence" invisible="1"/>
+                    <field name="task_id"/>
                     <field name="product_tmpl_id"/>
                     <field name="code"/>
                     <field name="product_id" groups="product.group_product_variant"/>
@@ -139,6 +149,7 @@
                     <field name="code" filter_domain="['|',('code','ilike',self),('product_tmpl_id','ilike',self)]"/>
                     <field name="project_bom_line_ids" string="Components"/>
                     <field name="product_tmpl_id" string="Product"/>
+                    <field name="task_id" string="Project Task"/>
                     <field name="company_id" groups="base.group_multi_company"/>
                     <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
                     <separator/>
@@ -298,6 +309,7 @@
                     <field name="product_id" domain="[('product_tmpl_id', '=', product_tmpl_id)]"/>
                     <field name="product_qty" sum="Total q-ty"/>
                     <field name="product_uom_id" options="{'no_open':True,'no_create':True}" groups="product.group_uom"/>
+                    <field name="routing_id" invisible="0"/>
                     <field name="operation_id" options="{'no_open':True,'no_create':True}"/>
                     <field name="attribute_value_ids" widget="many2many_tags" groups="product.group_product_variant"/>
                     <field name="description"/>

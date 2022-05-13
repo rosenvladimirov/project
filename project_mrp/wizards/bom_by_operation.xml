@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_bom_by_operation_form" model="ir.ui.view">
+            <field name="name">Generate Bom by operations</field>
+            <field name="model">bom.by.operation</field>
+            <field name="arch" type="xml">
+                <form string="Generate Bom by operations">
+                    <group>
+                        <field name="project_mrp_bom_id" invisible="1"/>
+                        <field name="bom_id" invisible="1"/>
+                        <field name="group_by_product"/>
+                    </group>
+                    <field name="bom_line_ids" nolabel="1">
+                        <tree editable="bottom" create="0" limit="20">
+                            <field name="product_id"/>
+                            <field name="product_qty"/>
+                            <field name="product_uom_id"/>
+                            <field name="routing_id" invisible="1"/>
+                            <field name="operation_id"/>
+                            <field name="attribute_value_ids" widget="many2many_tags"/>
+                            <field name="bom_by_operation_id" invisible="1"/>
+                            <field name="bom_id" invisible="1"/>
+                        </tree>
+                    </field>
+                    <footer>
+                        <button name="action_create_bom" string="Create" type="object" class="oe_highlight"/>
+                        <button string="Cancel" class="oe_link" special="cancel" />
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="act_open_bom_by_operation" model="ir.actions.act_window">
+            <field name="name">Generate Bom by operations</field>
+            <field name="res_model">bom.by.operation</field>
+            <field name="view_type">form</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_bom_by_operation_form"/>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

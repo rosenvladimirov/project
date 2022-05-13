@@ -44,6 +44,10 @@ class ProjectMrpBom(models.Model):
     display_name = fields.Char('Display name', compute='_compute_display_name')
     product_id = fields.Many2one('product.product', 'Product')
     product_tmpl_id = fields.Many2one('product.template', 'Product Template', required=True)
+    routing_id = fields.Many2one('mrp.routing', 'Routing',
+                                 help="The operations for producing this BoM.  When a routing is specified, "
+                                      "the production orders will be executed through work orders, otherwise everything"
+                                      " is processed in the production order itself. ")
     product_qty = fields.Float('Quantity', default=1.0, digits=dp.get_precision('Unit of Measure'), required=True)
     product_uom_id = fields.Many2one('product.uom', 'Product Unit of Measure',
                                      default=_get_default_product_uom_id, oldname='product_uom', required=True,
@@ -55,6 +59,8 @@ class ProjectMrpBom(models.Model):
     project_bom_line_ids = fields.One2many('project.mrp.bom.line', 'project_bom_id', 'BoM Lines', copy=True)
     bom_ids = fields.One2many('mrp.bom', 'project_bom_id', 'BOM')
     bom_id = fields.Many2one('mrp.bom', 'Current BOM')
+    copy_from_bom_id = fields.Many2one('mrp.bom', 'Copy from BOM', related='bom_id.copy_from_bom_id')
+    task_id = fields.Many2one('project.task', 'Project Task')
     amount_untaxed = fields.Monetary(string='Untaxed Amount', store=True, readonly=True, compute='_amount_all',
                                      track_visibility='always')
     currency_id = fields.Many2one('res.currency', 'Currency', related='company_id.currency_id')
@@ -100,34 +106,39 @@ class ProjectMrpBom(models.Model):
     @api.multi
     def action_create_bom(self):
         for record in self:
-            bom_line = []
-            for line in record.project_bom_line_ids.filtered(lambda r: r.ready_for_bom):
-                bom_line.append((0, False, {
-                    'product_id': line.product_id.id,
-                    'product_uom_id': line.product_uom_id.id,
-                    'product_qty': line.product_qty,
-                    'sequence': line.sequence,
-                    'attribute_value_ids': [(6, False, line.attribute_value_ids.ids)],
-                    'operation_id': line.operation_id.id,
-                    'project_bom_line_id': line.id,
-                }))
+            # bom_line = []
+            # for line in record.project_bom_line_ids.filtered(lambda r: r.ready_for_bom):
+            #     bom_line.append((0, False, {
+            #         'product_id': line.product_id.id,
+            #         'product_uom_id': line.product_uom_id.id,
+            #         'product_qty': line.product_qty,
+            #         'sequence': line.sequence,
+            #         'attribute_value_ids': [(6, False, line.attribute_value_ids.ids)],
+            #         'operation_id': line.operation_id.id,
+            #         'project_bom_line_id': line.id,
+            #     }))
+            sub_version = len(record.bom_ids.ids) + 1
+            sub_version = "%s" % sub_version
             bom_id = self.env['mrp.bom'].create({
                 'project_bom_id': record.id,
                 'product_id': record.product_id and record.product_id.id or False,
                 'product_tmpl_id': record.product_tmpl_id.id,
-                'code': "%s%s" % (len(record.bom_ids.ids) + 1, " (%s)" % record.code),
+                'code': "%s%s" % (sub_version, record.code and " (%s)" % record.code or ''),
+                'version': "%s.%s" % (record.version[:2], sub_version.zfill(2)),
                 'product_uom_id': record.product_uom_id.id,
                 'product_qty': record.product_qty,
                 'company_id': record.company_id.id,
-                'bom_line_ids': bom_line,
+                'copy_from_bom_id': record.bom_id and record.bom_id.id or False,
+                'routing_id': record.routing_id and record.routing_id.id or False,
+                # 'bom_line_ids': bom_line,
             })
             record.bom_ids |= bom_id
             record.bom_id = bom_id
             if len(record.bom_ids) > 0:
-                record.version = '%s.%s' % (int(record.version.split('.')[0])+1, record.version.split('.')[1])
-            record.bom_id.version = record.version
-            record.bom_id.sequence = int(record.version.split('.')[0])*1000+int(record.version.split('.')[1])*10
-            record.sequence = int(record.version.split('.')[0])*1000+int(record.version.split('.')[1])*10
+                record.version = bom_id.version
+            # record.bom_id.version = record.version
+            record.bom_id.sequence = int(record.version.split('.')[0]) * 1000 + int(record.version.split('.')[1]) * 10
+            record.sequence = int(record.version.split('.')[0]) * 1000 + int(record.version.split('.')[1]) * 10
 
     @api.multi
     def action_next_bom(self):
@@ -135,7 +146,7 @@ class ProjectMrpBom(models.Model):
             current_bom = record.bom_id.sequence
             for bom in record.bom_ids.sorted(lambda r: r.sequence):
                 if bom.sequence > current_bom:
-                    record.bom_id = record.bom_ids.sorted(lambda r: r.sequence)
+                    record.bom_id = bom
                     break
 
     @api.multi
@@ -144,7 +155,7 @@ class ProjectMrpBom(models.Model):
             current_bom = record.bom_id.sequence
             for bom in record.bom_ids.sorted(lambda r: r.sequence, reverse=True):
                 if bom.sequence < current_bom:
-                    record.bom_id = record.bom_ids.sorted(lambda r: r.sequence)
+                    record.bom_id = bom
                     break
 
     @api.multi
@@ -174,7 +185,7 @@ class ProjectMrpBomLine(models.Model):
     def _compute_amount(self):
         for line in self:
             line.update({
-                'price_subtotal': line.product_qty*line.price_unit,
+                'price_subtotal': line.product_qty * line.price_unit,
             })
 
     product_id = fields.Many2one('product.product', 'Product')
@@ -209,6 +220,7 @@ class ProjectMrpBomLine(models.Model):
     operation_ids = fields.One2many('project.mrp.bom.operation', 'project_bom_line_id', 'Operations',
                                     ondelete='cascade')
     ready_for_bom = fields.Boolean('Ready to use in BOM')
+    copy_from_bom_id = fields.Many2one('mrp.bom', 'Copy from BOM', related='project_bom_id.bom_id.copy_from_bom_id')
     description = fields.Char('Description', translate=True)
 
     _sql_constraints = [
@@ -307,8 +319,22 @@ class ProjectMrpBomLine(models.Model):
     @api.multi
     def transfer_bom_line(self):
         for record in self:
-            if record.project_bom_id.work_added and record.ready_for_bom:
-                if record.project_bom_id.bom_id:
+            if record.project_bom_id.work_added and record.project_bom_id.bom_id and record.ready_for_bom:
+                if record.copy_from_bom_id:
+                    for line in record.copy_from_bom_id.bom_line_ids. \
+                            filtered(lambda r: r.product_id.id in record.product_tmpl_id.product_variant_ids.ids):
+                        bom_line_id = self.env['mrp.bom.line'].create({
+                            'product_id': line.product_id.id,
+                            'product_uom_id': line.product_uom_id.id,
+                            'product_qty': line.product_qty,
+                            'sequence': record.sequence + line.sequence,
+                            'attribute_value_ids': [(6, False, line.attribute_value_ids.ids)],
+                            'operation_id': line.operation_id.id,
+                            # 'project_bom_line_id': record.id,
+                            'bom_id': record.project_bom_id.bom_id.id,
+                        })
+                        record.bom_line_ids |= bom_line_id
+                else:
                     bom_line_id = self.env['mrp.bom.line'].create({
                         'product_id': record.product_id.id,
                         'product_uom_id': record.product_uom_id.id,
@@ -320,7 +346,8 @@ class ProjectMrpBomLine(models.Model):
                         'bom_id': record.project_bom_id.bom_id.id,
                     })
                     record.bom_line_ids |= bom_line_id
-            elif not record.project_bom_id.work_added and len(record.bom_line_ids.ids) > 0:
+            elif not record.project_bom_id.work_added and \
+                record.project_bom_id.bom_id and len(record.bom_line_ids.ids) > 0:
                 bom_id = record.project_bom_id.bom_id.id
                 bom_line_ids = record.bom_line_ids.ids
                 action = self.env.ref('mrp_bom_component_menu.mrp_bom_form_action2')
@@ -331,7 +358,7 @@ class ProjectMrpBomLine(models.Model):
                         'default_project_bom_line_id': record.id,
                         'default_operation_id': record.operation_id and record.operation_id.id or False
                     },
-                    'domain': [('id', 'in', bom_line_ids)],
+                    'domain': [('id', 'in', bom_line_ids), ('bom_id', '=', record.project_bom_id.bom_id.id)],
                 })
                 return action
 
@@ -396,6 +423,7 @@ class ProjectMrpBomOperation(models.Model):
     product_qty = fields.Float('Product Quantity', default=1.0,
                                digits=dp.get_precision('Product Unit of Measure'))
     project_bom_line_id = fields.Many2one('project.mrp.bom.line', 'Project Bom Line', required=True, index=True)
+    routing_id = fields.Many2one('mrp.routing', 'Routing', related='project_bom_line_id.project_bom_id.routing_id')
     product_tmpl_id = fields.Many2one('product.template', 'Product Template')
     product_id = fields.Many2one('product.product', 'Product')
     product_uom_id = fields.Many2one('product.uom', 'Product Unit of Measure',

@@ -1,5 +1,5 @@
-# Copyright 2022 2022
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+# -*- coding: utf-8 -*-
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 {
     'name': 'Project Mrp',
@@ -12,6 +12,7 @@
     'depends': [
         'mrp',
         'product',
+        'project_task_material',
         'mrp_bom_multi',
         'mrp_bom_multi_mgmt',
         'mrp_bom_component_menu',
@@ -20,11 +21,13 @@
     'data': [
         'security/ir.model.access.csv',
         'views/project_mrp_bom_type_views.xml',
-        'views/project_mrp_bom_views.xml',
         'views/product_template_views.xml',
         'views/mrp_bom_view.xml',
         'views/report_project_bom_views.xml',
+        'views/project_task_view.xml',
         'wizards/bom_manage_variant_view.xml',
+        'wizards/bom_by_operation.xml',
+        'views/project_mrp_bom_views.xml',
     ],
     'demo': [
     ],

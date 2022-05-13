@@ -1,0 +1,639 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* project_mrp
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 11.0-20201204\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2022-05-12 07:40+0000\n"
+"PO-Revision-Date: 2022-05-12 11:01+0300\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
+"Language: bg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+"X-Generator: Poedit 3.0.1\n"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_active
+msgid "Active"
+msgstr "Активен"
+
+#. module: project_mrp
+#: sql_constraint:project.mrp.bom.line:0
+msgid ""
+"All product quantities must be greater or equal to 0.\n"
+"Lines with 0 quantities can be used as optional lines. \n"
+"You should install the mrp_byproduct module if you want to manage extra products on BoMs !"
+msgstr ""
+"Всички продуктови количества трябва да са по-големи от 0.\n"
+"Редове с 0 количества са позволени за опционалните редове\n"
+"Трябва да инсталирате модула mrp_byproduct, ако искате да управлявате доп. продукти в спецификациите!"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_filter
+msgid "Archived"
+msgstr "Архивирани"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_bom_ids
+msgid "BOM"
+msgstr "Калкулация"
+
+#. module: project_mrp
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_line_attribute_value_ids
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_operation_attribute_value_ids
+msgid "BOM Product Variants needed form apply this line."
+msgstr "BOM Product Variants needed form apply this line."
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.view_mrp_bom_line_filter
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_operation_filter
+msgid "Bill Of Material"
+msgstr "Списък с материали (Калкулация)"
+
+#. module: project_mrp
+#: model:ir.model,name:project_mrp.model_mrp_bom
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+msgid "Bill of Material"
+msgstr "Списък с материали (Калкулация)"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_tree_view
+msgid "Bill of Materials"
+msgstr "Списък с материали (Калкулация)"
+
+#. module: project_mrp
+#: model:ir.actions.act_window,help:project_mrp.project_mrp_bom_form_action
+#: model:ir.actions.act_window,help:project_mrp.project_mrp_bom_operation_form_action
+msgid ""
+"Bills of Materials allow you to define the list of required raw\n"
+"                materials used to make a finished product; through a manufacturing\n"
+"                order or a pack of products."
+msgstr ""
+"Списъците с материали Ви позволяват да определите списъка на нужните\n"
+"                суровини, използвани, за да създадете завършен продукт; чрез поръчка за производство\n"
+"                или пакет продукти."
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_project_bom_line_ids
+msgid "BoM Lines"
+msgstr "Списък на суровини редове"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_line_view_form
+msgid "BoM details"
+msgstr "Подробности за фактура за покупка на материали"
+
+#. module: project_mrp
+#: code:addons/project_mrp/models/project_mrp_bom.py:69
+#, python-format
+msgid "BoM line product %s should not be same as BoM product."
+msgstr "Продукта в реда на калкулацията %s не може да е същия като произвеждания."
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_bom_line_ids
+msgid "Bom Line"
+msgstr "Ред от калкулация"
+
+#. module: project_mrp
+#: model:ir.actions.act_window,help:project_mrp.project_mrp_bom_form_action
+msgid "Click to create a new project for bill of material."
+msgstr "Натисни за да създадеш проект на калкулация"
+
+#. module: project_mrp
+#: model:ir.actions.act_window,help:project_mrp.project_mrp_bom_operation_form_action
+msgid "Click to create a new project for operations."
+msgstr "Натисни за да създадеш нов проект на операция за работна карта"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_code
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_code
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types_code
+msgid "Code"
+msgstr "Код"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_product_types_form_view
+msgid "Code ..."
+msgstr "Код ..."
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_company_id
+msgid "Company"
+msgstr "Фирма"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.mrp_project_bom_component_tree_view
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_filter
+msgid "Components"
+msgstr "Компоненти"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_operation_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_operation_id
+msgid "Consumed in Operation"
+msgstr "Консумирани в процеса на работа"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_mrp_bom_copy_from_bom_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_copy_from_bom_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_copy_from_bom_id
+msgid "Copy from BOM"
+msgstr "Копирай от"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_task_project_mrp_count
+msgid "Count Project Bom"
+msgstr "Брой калкулации"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+msgid "Create BOM"
+msgstr "Създай калкулация"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_create_uid
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_create_uid
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_create_uid
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types_create_uid
+msgid "Created by"
+msgstr "Създадено от"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_create_date
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_create_date
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_create_date
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types_create_date
+msgid "Created on"
+msgstr "Създадено на"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_currency_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_currency_id
+msgid "Currency"
+msgstr "Валута"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_bom_id
+msgid "Current BOM"
+msgstr "Ползва се"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.view_mrp_bom_line_filter
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_filter
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_operation_filter
+msgid "Default Unit of Measure"
+msgstr "Мерни единици по подразбиране"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_description
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_description
+msgid "Description"
+msgstr "Описание"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_line_view_form
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_operation_view_form
+msgid "Description ..."
+msgstr "Описание ..."
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_variant_bom_document
+msgid "Description/Used in Produced Variant"
+msgstr "Описание/Използван във вариант"
+
+#. module: project_mrp
+#: model:ir.model,name:project_mrp.model_project_mrp_bom
+msgid "Develop BOM for production"
+msgstr "Разработване на калкулация"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_display_name
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_display_name
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types_display_name
+msgid "Display Name"
+msgstr "Име за показване"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_display_name
+msgid "Display name"
+msgstr "Име за показване"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.mrp_bom_form_multi_view
+msgid "Export to project"
+msgstr "Прехвърли към проект"
+
+#. module: project_mrp
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_line_sequence
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_operation_sequence
+msgid "Gives the sequence order when displaying."
+msgstr "Задава реда на последователност, когато показва"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.view_mrp_bom_line_filter
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_filter
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_operation_filter
+msgid "Group By..."
+msgstr "Групиране по..."
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types_id
+msgid "ID"
+msgstr "ID"
+
+#. module: project_mrp
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_active
+msgid "If the active field is set to False, it will allow you to hide the bills of material without removing it."
+msgstr "Ако го маркирате с False, то калкулацията ще се скрие без да бъде изтрита"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom___last_update
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line___last_update
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation___last_update
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types___last_update
+msgid "Last Modified on"
+msgstr "Последно променено на"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_write_uid
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_write_uid
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_write_uid
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types_write_uid
+msgid "Last Updated by"
+msgstr "Последно обновено от"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_write_date
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_write_date
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_write_date
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types_write_date
+msgid "Last Updated on"
+msgstr "Последно обновено на"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+msgid "Miscellaneous"
+msgstr "Разни"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_name
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types_name
+msgid "Name"
+msgstr "Име"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+msgid "Next BOM"
+msgstr "Следваща калкулация"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_note
+msgid "Note"
+msgstr "Бележка"
+
+#. module: project_mrp
+#: model:ir.actions.act_window,help:project_mrp.project_mrp_bom_form_action
+msgid ""
+"Odoo uses these BoMs to automatically propose manufacturing\n"
+"                orders according to procurement needs."
+msgstr ""
+"Odoo използва тези фактури за покупка на материали, за да предлага автоматично производствени\n"
+"                поръчки дпоред нуждите от доставки."
+
+#. module: project_mrp
+#: model:ir.actions.act_window,help:project_mrp.project_mrp_bom_operation_form_action
+msgid ""
+"Odoo uses these BoMs to automatically propose work order\n"
+"                according to procurement needs."
+msgstr ""
+"Odoo използва тази калкулация за да създаде автоматично поръчка за изработка\n"
+"                стопоред нуждите на заявката."
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_operation_ids
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_operation_tree_view
+msgid "Operations"
+msgstr "Операции"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_project_bom_id
+msgid "Parent Project BOM"
+msgstr "Родител за проекта на калкулацията"
+
+#. module: project_mrp
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_work_added
+msgid "Please checked it if work with every time in added mode"
+msgstr "Моля проверете ако работите през цялото време в Метод добавяте"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+msgid "Prevision BOM"
+msgstr "Предходна калкулация"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_product_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_product_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_product_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_task_mrp_product_id
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_line_view_form
+#: model:ir.ui.view,arch_db:project_mrp.view_mrp_bom_line_filter
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_filter
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_operation_filter
+msgid "Product"
+msgstr "Продукт"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_product_types_search_view
+msgid "Product Categories"
+msgstr "Категории на продукта"
+
+#. module: project_mrp
+#: model:ir.model,name:project_mrp.model_product_category
+msgid "Product Category"
+msgstr "Категория на продукта"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_product_qty
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_product_qty
+msgid "Product Quantity"
+msgstr "Количество на продукт"
+
+#. module: project_mrp
+#: model:ir.model,name:project_mrp.model_product_template
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_product_tmpl_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_product_tmpl_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_product_tmpl_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_task_mrp_product_tmpl_id
+msgid "Product Template"
+msgstr "Шаблон за продукт"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_account_asset_product_type_id
+#: model:ir.model.fields,field_description:project_mrp.field_product_category_product_type_id
+#: model:ir.model.fields,field_description:project_mrp.field_product_product_product_type_id
+#: model:ir.model.fields,field_description:project_mrp.field_product_template_product_type_id
+#: model:ir.ui.view,arch_db:project_mrp.project_product_types_search_view
+msgid "Product Type"
+msgstr "Тип на продукта"
+
+#. module: project_mrp
+#: model:ir.actions.act_window,name:project_mrp.product_types_action_form
+#: model:ir.ui.menu,name:project_mrp.product_types_action_form_menu
+#: model:ir.ui.view,arch_db:project_mrp.project_product_types_list_view
+msgid "Product Types"
+msgstr "Продуктови типове"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_product_uom_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_product_uom_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_product_uom_id
+msgid "Product Unit of Measure"
+msgstr "Продуктова мерна единица"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_product_type_id
+#: model:ir.ui.view,arch_db:project_mrp.project_product_types_form_view
+msgid "Product type"
+msgstr "Вид продукти"
+
+#. module: project_mrp
+#: model:ir.actions.act_window,name:project_mrp.project_mrp_bom_form_action
+#: model:ir.ui.menu,name:project_mrp.menu_project_mrp_bom_form_action
+msgid "Project - Bills of Materials"
+msgstr "Разрабока на калкулации"
+
+#. module: project_mrp
+#: model:ir.actions.report,name:project_mrp.project_bom_qweb_report
+#: model:ir.model.fields,field_description:project_mrp.field_mrp_bom_project_bom_id
+msgid "Project BOM"
+msgstr "Проект на калкулация"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.product_category_form_view
+msgid "Project BOMs"
+msgstr "Проект на калкулации"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_bom_manage_variant_project_bom_line_id
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_project_bom_line_id
+msgid "Project Bom Line"
+msgstr "Редове от калкулацията"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.view_project_task_form_mrp_project_bom
+msgid "Project Bom's"
+msgstr "Проект на калкулации"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_task_project_mrp_ids
+msgid "Project MRP Bom"
+msgstr "Проект на калкулации за производство"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_task_id
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_filter
+msgid "Project Task"
+msgstr "Проектна задача"
+
+#. module: project_mrp
+#: model:ir.model,name:project_mrp.model_project_mrp_bom_line
+msgid "Project bom lines"
+msgstr "Редове от калкулация"
+
+#. module: project_mrp
+#: model:ir.model,name:project_mrp.model_project_mrp_bom_operation
+msgid "Project bom operations"
+msgstr "Операции в работна карта"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_operation_view_form
+msgid "Project for Bill of Material Operations"
+msgstr "Проект на операциите в работна карта"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_line_view_form
+msgid "Project for Bill of Material line"
+msgstr "Ред от калкулация"
+
+#. module: project_mrp
+#: model:ir.actions.act_window,name:project_mrp.product_open_project_bom
+#: model:ir.actions.act_window,name:project_mrp.template_project_open_bom
+msgid "Project for Bill of Materials"
+msgstr "Проект за калкулация"
+
+#. module: project_mrp
+#: model:ir.actions.act_window,name:project_mrp.project_mrp_bom_operation_form_action
+msgid "Project operation - Bills of Materials"
+msgstr "Проект за операции по работна карта"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_product_qty
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_line_view_form
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_operation_view_form
+#: model:ir.ui.view,arch_db:project_mrp.project_variant_bom_document
+msgid "Quantity"
+msgstr "Количество"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_ready_for_bom
+msgid "Ready to use in BOM"
+msgstr "Използвай в калкулацията"
+
+#. module: project_mrp
+#: model:ir.model,name:project_mrp.model_bom_manage_variant
+msgid "Sale manage variant wizard"
+msgstr "Помощник за управление на варианти при продажба"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_filter
+msgid "Search Bill Of Material"
+msgstr "Търсене на рецепта за суровини"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.view_mrp_bom_line_filter
+#: model:ir.ui.view,arch_db:project_mrp.view_project_mrp_bom_operation_filter
+msgid "Search Bill Of Material Components"
+msgstr "Потърсете компоненти от фактура за покупка на материали"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_sequence
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_sequence
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_sequence
+#: model:ir.model.fields,field_description:project_mrp.field_project_product_types_sequence
+msgid "Sequence"
+msgstr "Последователност"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+msgid "Set current BOM"
+msgstr "Тази калкулация е основна"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_price_subtotal
+msgid "Subtotal"
+msgstr "Междинна сума"
+
+#. module: project_mrp
+#: model:ir.model,name:project_mrp.model_project_task
+msgid "Task"
+msgstr "Задача"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+msgid "Technical data"
+msgstr "Технически данни"
+
+#. module: project_mrp
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_line_price_unit
+msgid "Technical field used to record the product cost set by the user during a picking confirmation (when costing method used is 'average price' or 'real'). Value given in company currency and in product uom."
+msgstr "Technical field used to record the product cost set by the user during a picking confirmation (when costing method used is 'average price' or 'real'). Value given in company currency and in product uom."
+
+#. module: project_mrp
+#: code:addons/project_mrp/models/project_mrp_bom.py:91
+#: code:addons/project_mrp/models/project_mrp_bom.py:239
+#, python-format
+msgid "The Product Unit of Measure you chose has a different category than in the product form."
+msgstr "Оптвате се да използвате мерна еденица различна от тази посочена в картона на продукта."
+
+#. module: project_mrp
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_line_operation_id
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_operation_operation_id
+msgid "The operation where the components are consumed, or the finished products created."
+msgstr "Операцията, при която се консумират компонентите или се създават готовите продукти."
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_operation_tree_view
+msgid "Total q-ty"
+msgstr "Общо к-во"
+
+#. module: project_mrp
+#: model:ir.model,name:project_mrp.model_project_product_types
+msgid "Type of products"
+msgstr "Вид продукт"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_variant_bom_document
+msgid "Type/Material"
+msgstr "Вид/Материал"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_price_unit
+msgid "Unit Price"
+msgstr "Единична цена"
+
+#. module: project_mrp
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_line_product_uom_id
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_operation_product_uom_id
+#: model:ir.model.fields,help:project_mrp.field_project_mrp_bom_product_uom_id
+msgid "Unit of Measure (Unit of Measure) is the unit of measurement for the inventory control"
+msgstr "Единицата мярка (единица мярка) е мерната единица за контрол на инвентара"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_amount_untaxed
+msgid "Untaxed Amount"
+msgstr "Необложена сума"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_variant_bom_document
+msgid "UoM"
+msgstr "Мерна единица"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_variant_bom_document
+msgid "Used Product material"
+msgstr "Използван материал"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_attribute_value_ids
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_operation_attribute_value_ids
+msgid "Variants"
+msgstr "Варианти"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_line_partner_id
+msgid "Vendor"
+msgstr "Доставчик"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_mrp_bom_version
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_version
+msgid "Version"
+msgstr "Версия"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.view_project_task_form_mrp_project_bom
+msgid "View Project Bom"
+msgstr "Прегледай проекта"
+
+#. module: project_mrp
+#: code:addons/project_mrp/models/project_mrp_bom.py:91
+#: code:addons/project_mrp/models/project_mrp_bom.py:239
+#, python-format
+msgid "Warning"
+msgstr "Внимание"
+
+#. module: project_mrp
+#: model:ir.model.fields,field_description:project_mrp.field_project_mrp_bom_work_added
+msgid "Work type"
+msgstr "Тип на работата"
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_mrp_bom_form_view
+msgid "Write description ..."
+msgstr "Напиши описание ..."
+
+#. module: project_mrp
+#: model:ir.ui.view,arch_db:project_mrp.project_product_types_form_view
+msgid "e.g. Lamps"
+msgstr "пр. Лампи"
+

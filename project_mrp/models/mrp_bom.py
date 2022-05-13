@@ -11,6 +11,13 @@ class MrpBom(models.Model):
 
     project_bom_id = fields.Many2one('project.mrp.bom', 'Project BOM')
     version = fields.Char('Version', default='1.0')
+    copy_from_bom_id = fields.Many2one('mrp.bom', 'Copy from BOM')
+
+    @api.multi
+    def copy(self, default=None):
+        self.ensure_one()
+        default['copy_from_bom_id'] = self.id
+        return super(MrpBom, self).copy(default)
 
     @api.multi
     def export_to_project(self):
@@ -64,6 +71,14 @@ class MrpBom(models.Model):
             #     for line_bom in project_bom_line.bom_line_ids:
             #         line_bom.project_bom_line_id = project_bom_line.id
 
+    @api.multi
+    def unlink(self):
+        for record in self:
+            if record.project_bom_id and record.project_bom_id.bom_id != record:
+                bom_ids = record.project_bom_id.bom_ids.filtered(lambda r: r.id != record.id)
+                if len(bom_ids.ids) >= 1:
+                    record.project_bom_id.bom_id = bom_ids[-1]
+        return super(MrpBom, self).unlink()
 
 # class MrpBomLine(models.Model):
 #     _inherit = 'mrp.bom.line'
