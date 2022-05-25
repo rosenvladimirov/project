@@ -13,11 +13,11 @@ class MrpBom(models.Model):
     version = fields.Char('Version', default='1.0')
     copy_from_bom_id = fields.Many2one('mrp.bom', 'Copy from BOM')
 
-    @api.multi
-    def copy(self, default=None):
-        self.ensure_one()
-        default['copy_from_bom_id'] = self.id
-        return super(MrpBom, self).copy(default)
+    # @api.multi
+    # def copy(self, default=None):
+    #     self.ensure_one()
+    #     default['copy_from_bom_id'] = self.id
+    #     return super(MrpBom, self).copy(default)
 
     @api.multi
     def export_to_project(self):
@@ -26,8 +26,9 @@ class MrpBom(models.Model):
                 [('product_tmpl_id', '=', record.product_tmpl_id.id)])
             if not record.project_bom_id and not project_bom_id:
                 bom_lines_ids = []
-                for product_tmpl_id, lines in groupby(record.bom_line_ids. sorted(lambda r: r.product_id.product_tmpl_id.id),
-                                                      lambda r: r.product_id.product_tmpl_id):
+                for product_tmpl_id, lines in groupby(
+                    record.bom_line_ids.sorted(lambda r: r.product_id.product_tmpl_id.id),
+                    lambda r: r.product_id.product_tmpl_id):
                     copy_lines = list(lines)
                     bom_line_ids = self.env['mrp.bom.line']
                     operation_ids = []
@@ -35,7 +36,7 @@ class MrpBom(models.Model):
                         bom_line_ids |= bom_line
                         operation_ids.append((0, False, {
                             'name': "%s: %s" % (bom_line.operation_id.name, bom_line.product_id.display_name),
-                            'product_tmpl_id': bom_line.product_id.product_tmpl_id.id,
+                            # 'product_tmpl_id': bom_line.product_id.product_tmpl_id.id,
                             'product_id': bom_line.product_id.id,
                             'product_qty': bom_line.product_qty,
                             'product_uom_id': bom_line.product_uom_id.id,
@@ -55,17 +56,21 @@ class MrpBom(models.Model):
                         'product_qty': product_qty,
                         'operation_ids': operation_ids,
                     }))
-                project_bom_id = self.env['project.mrp.bom'].create({
-                    'sequence': record.sequence,
-                    'bom_id': record.id,
-                    'product_tmpl_id': record.product_tmpl_id.id,
-                    'product_id': record.product_id and record.product_id.id or False,
-                    'code': record.code,
-                    'type': 'normal',
-                    'company_id': record.company_id.id,
-                    'product_qty': record.product_qty,
-                    'project_bom_line_ids': bom_lines_ids,
-                })
+                project_bom_id = self.env['project.mrp.bom']. \
+                    with_context(dict(self._context, block_by_import=True)).create({
+                        'sequence': record.sequence,
+                        'bom_id': record.id,
+                        'product_tmpl_id': record.product_tmpl_id.id,
+                        'product_id': record.product_id and record.product_id.id or False,
+                        'code': record.code,
+                        # 'type': 'normal',
+                        'company_id': record.company_id.id,
+                        'product_qty': record.product_qty,
+                        'project_bom_line_ids': bom_lines_ids,
+                    })
+                for line in project_bom_id.project_bom_line_ids:
+                    for operation in line.operation_ids:
+                        operation.project_bom_id = project_bom_id
             record.project_bom_id = project_bom_id
             # for project_bom_line in project_bom_id.project_bom_line_ids:
             #     for line_bom in project_bom_line.bom_line_ids:

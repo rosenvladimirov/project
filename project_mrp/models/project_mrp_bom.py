@@ -4,6 +4,9 @@
 from odoo import api, fields, models, tools, SUPERUSER_ID, _
 from odoo.exceptions import UserError, AccessError, ValidationError
 from odoo.addons import decimal_precision as dp
+import logging
+
+_logger = logging.getLogger(__name__)
 
 
 class ProjectMrpProductTypes(models.Model):
@@ -66,12 +69,6 @@ class ProjectMrpBom(models.Model):
     currency_id = fields.Many2one('res.currency', 'Currency', related='company_id.currency_id')
     note = fields.Text('Note', translate=True)
 
-    @api.constrains('product_id', 'product_tmpl_id', 'project_bom_line_ids')
-    def _check_product_recursion(self):
-        for bom in self:
-            if bom.project_bom_line_ids.filtered(lambda x: x.product_id.product_tmpl_id == bom.product_tmpl_id):
-                raise ValidationError(_('BoM line product %s should not be same as BoM product.') % bom.display_name)
-
     @api.multi
     def _compute_display_name(self):
         for record in self:
@@ -106,17 +103,6 @@ class ProjectMrpBom(models.Model):
     @api.multi
     def action_create_bom(self):
         for record in self:
-            # bom_line = []
-            # for line in record.project_bom_line_ids.filtered(lambda r: r.ready_for_bom):
-            #     bom_line.append((0, False, {
-            #         'product_id': line.product_id.id,
-            #         'product_uom_id': line.product_uom_id.id,
-            #         'product_qty': line.product_qty,
-            #         'sequence': line.sequence,
-            #         'attribute_value_ids': [(6, False, line.attribute_value_ids.ids)],
-            #         'operation_id': line.operation_id.id,
-            #         'project_bom_line_id': line.id,
-            #     }))
             sub_version = len(record.bom_ids.ids) + 1
             sub_version = "%s" % sub_version
             bom_id = self.env['mrp.bom'].create({
@@ -164,6 +150,23 @@ class ProjectMrpBom(models.Model):
             record.bom_id.sequence = 9999
 
     @api.multi
+    def operation_bom_line(self):
+        for record in self:
+            operation_ids = self.env['project.mrp.bom.operation']
+            for line in record.project_bom_line_ids:
+                operation_ids |= line.operation_ids
+            action = self.env.ref('project_mrp.project_mrp_bom_operation_form_action')
+            action = action.read()[0]
+            action.update({
+                'context': {
+                    'default_project_bom_id': record.id,
+                    'use_project_bom': True,
+                },
+                'domain': [('id', 'in', operation_ids.ids)],
+            })
+            return action
+
+    @api.multi
     def unlink(self):
         for record in self:
             for operation in record.mapped('project_bom_line_ids').mapped('operation_ids'):
@@ -175,7 +178,7 @@ class ProjectMrpBomLine(models.Model):
     _name = 'project.mrp.bom.line'
     _description = 'Project bom lines'
     _order = "sequence, id"
-    _rec_name = "product_id"
+    _rec_name = "product_tmpl_id"
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
     def _get_default_product_uom_id(self):
@@ -188,10 +191,9 @@ class ProjectMrpBomLine(models.Model):
                 'price_subtotal': line.product_qty * line.price_unit,
             })
 
-    product_id = fields.Many2one('product.product', 'Product')
+    # product_id = fields.Many2one('product.product', 'Product')
     product_type_id = fields.Many2one('project.product.types', 'Product type', required=True)
-    product_tmpl_id = fields.Many2one('product.template', 'Product Template',
-                                      related='product_id.product_tmpl_id', store=True, required=True)
+    product_tmpl_id = fields.Many2one('product.template', 'Product Template', required=True)
     product_qty = fields.Float('Product Quantity', default=1.0,
                                digits=dp.get_precision('Product Unit of Measure'))
     product_uom_id = fields.Many2one('product.uom', 'Product Unit of Measure',
@@ -229,6 +231,15 @@ class ProjectMrpBomLine(models.Model):
                                                    'You should install the mrp_byproduct module if you want to manage extra products on BoMs !'),
     ]
 
+    @api.constrains('product_tmpl_id')
+    def _check_product_recursion(self):
+        for bom in self:
+            # if bom.bom_line_ids.filtered(lambda x: x.product_id.product_tmpl_id == bom.product_tmpl_id):
+            #     raise ValidationError(_('BoM line product %s should not be same as BoM product.') % bom.display_name)
+            if len(bom.project_bom_id.mapped('project_bom_line_ids').mapped('product_tmpl_id').filtered(lambda r: r == bom.product_tmpl_id).ids) > 1:
+                raise ValidationError(_('Project line product %s should be only '
+                                        'present one time in project products list.') % bom.product_tmpl_id.name)
+
     @api.onchange('operation_ids')
     def onchange_operation_ids(self):
         if self.operation_ids:
@@ -237,10 +248,10 @@ class ProjectMrpBomLine(models.Model):
     @api.onchange('product_uom_id')
     def onchange_product_uom_id(self):
         res = {}
-        if not self.product_uom_id or not self.product_id:
+        if not self.product_uom_id or not self.product_tmpl_id:
             return res
-        if self.product_uom_id.category_id != self.product_id.uom_id.category_id:
-            self.product_uom_id = self.product_id.uom_id.id
+        if self.product_uom_id.category_id != self.product_tmpl_id.uom_id.category_id:
+            self.product_uom_id = self.product_tmpl_id.uom_id.id
             res['warning'] = {'title': _('Warning'), 'message': _(
                 'The Product Unit of Measure you chose has a different category than in the product form.')}
         return res
@@ -248,9 +259,6 @@ class ProjectMrpBomLine(models.Model):
     @api.onchange('product_tmpl_id')
     def onchange_product_tmpl_id(self):
         res = {}
-        if self.product_tmpl_id and self.product_id and self.product_id.product_tmpl_id != self.product_tmpl_id:
-            self.product_id = False
-            res['domain'] = {'product_id': [('product_tmpl_id', '=', self.product_tmpl_id.id)]}
         if self.product_tmpl_id:
             # product_type_id = False
             product_tmpl_id = self.product_tmpl_id
@@ -261,42 +269,35 @@ class ProjectMrpBomLine(models.Model):
                 self.product_type_id = product_type_id.id
         return res
 
-    @api.onchange('product_id')
-    def onchange_product_id(self):
-        res = {}
-        if self.product_id:
-            self.product_uom_id = self.product_id.uom_id.id
-            self.product_tmpl_id = self.product_id.product_tmpl_id.id
-            res['domain'] = {'product_uom_id': [('category_id', '=', self.product_id.uom_id.category_id.id)]}
-            # product_type_id = False
-            product_tmpl_id = self.product_id.product_tmpl_id
-            product_type_id = product_tmpl_id.categ_id.get_product_type_id()
-            if product_tmpl_id.product_type_id:
-                product_type_id = product_tmpl_id.product_type_id
-            if product_type_id:
-                self.product_type_id = product_type_id.id
-            self._onchange_quantity()
-        return res
+    # @api.onchange('product_id')
+    # def onchange_product_id(self):
+    #     res = {}
+    #     if self.product_id:
+    #         self.product_uom_id = self.product_id.uom_id.id
+    #         self.product_tmpl_id = self.product_id.product_tmpl_id.id
+    #         res['domain'] = {'product_uom_id': [('category_id', '=', self.product_id.uom_id.category_id.id)]}
+    #         # product_type_id = False
+    #         product_tmpl_id = self.product_id.product_tmpl_id
+    #         product_type_id = product_tmpl_id.categ_id.get_product_type_id()
+    #         if product_tmpl_id.product_type_id:
+    #             product_type_id = product_tmpl_id.product_type_id
+    #         if product_type_id:
+    #             self.product_type_id = product_type_id.id
+    #         self._onchange_quantity()
+    #     return res
 
     @api.onchange('product_qty', 'product_uom_id')
     def _onchange_quantity(self):
         if not self.product_tmpl_id:
             return
         seller = False
-        if not self.product_id:
-            for product_id in self.product_tmpl_id.product_variant_ids:
-                seller = product_id._select_seller(
-                    partner_id=self.partner_id,
-                    quantity=self.product_qty,
-                    uom_id=self.product_uom_id)
-                if seller:
-                    break
-        else:
-            seller = self.product_id._select_seller(
+        for product_id in self.product_tmpl_id.product_variant_ids:
+            seller = product_id._select_seller(
                 partner_id=self.partner_id,
                 quantity=self.product_qty,
                 uom_id=self.product_uom_id)
-
+            if seller:
+                break
         if not seller:
             return
 
@@ -322,7 +323,7 @@ class ProjectMrpBomLine(models.Model):
             if record.project_bom_id.work_added and record.project_bom_id.bom_id and record.ready_for_bom:
                 if record.copy_from_bom_id:
                     for line in record.copy_from_bom_id.bom_line_ids. \
-                            filtered(lambda r: r.product_id.id in record.product_tmpl_id.product_variant_ids.ids):
+                        filtered(lambda r: r.product_id.id in record.product_tmpl_id.product_variant_ids.ids):
                         bom_line_id = self.env['mrp.bom.line'].create({
                             'product_id': line.product_id.id,
                             'product_uom_id': line.product_uom_id.id,
@@ -334,18 +335,6 @@ class ProjectMrpBomLine(models.Model):
                             'bom_id': record.project_bom_id.bom_id.id,
                         })
                         record.bom_line_ids |= bom_line_id
-                else:
-                    bom_line_id = self.env['mrp.bom.line'].create({
-                        'product_id': record.product_id.id,
-                        'product_uom_id': record.product_uom_id.id,
-                        'product_qty': record.product_qty,
-                        'sequence': record.sequence,
-                        'attribute_value_ids': [(6, False, record.attribute_value_ids.ids)],
-                        'operation_id': record.operation_id.id,
-                        # 'project_bom_line_id': record.id,
-                        'bom_id': record.project_bom_id.bom_id.id,
-                    })
-                    record.bom_line_ids |= bom_line_id
             elif not record.project_bom_id.work_added and \
                 record.project_bom_id.bom_id and len(record.bom_line_ids.ids) > 0:
                 bom_id = record.project_bom_id.bom_id.id
@@ -367,8 +356,7 @@ class ProjectMrpBomLine(models.Model):
                     record.project_bom_id.action_create_bom()
                 mrp_product_tmpl_id = record.project_bom_id.product_tmpl_id \
                                       and record.project_bom_id.product_tmpl_id.id or False
-                product_tmpl_id = record.product_tmpl_id \
-                                  and record.product_tmpl_id.id or record.product_id.product_tmpl_id.id
+                product_tmpl_id = record.product_tmpl_id
                 bom_id = record.project_bom_id.bom_id.id
                 bom_line_ids = record.project_bom_id.bom_id.bom_line_ids.ids
                 action = self.env.ref('mrp_bom_multi_mgmt.action_bom_manage_variant')
@@ -393,8 +381,9 @@ class ProjectMrpBomLine(models.Model):
                 'context': {
                     'default_product_tmpl_id': record.product_tmpl_id.id,
                     'default_project_bom_line_id': record.id,
-                    'default_product_id': record.product_id.id,
                     'default_product_uom_id': record.product_uom_id.id,
+                    'default_project_bom_id': record.project_bom_id.id,
+                    'use_project_bom': True,
                 },
                 'domain': [('id', 'in', record.operation_ids.ids)],
             })
@@ -417,14 +406,16 @@ class ProjectMrpBomOperation(models.Model):
 
     sequence = fields.Integer('Sequence', default=1,
                               help="Gives the sequence order when displaying.")
-    name = fields.Char('Name', translate=True)
+    name = fields.Char('Name')
     code = fields.Char('Code')
-    description = fields.Char('Description', translate=True)
+    description = fields.Char('Description')
     product_qty = fields.Float('Product Quantity', default=1.0,
                                digits=dp.get_precision('Product Unit of Measure'))
+    project_bom_id = fields.Many2one('project.mrp.bom', 'Parent Project BOM',
+                                     related='project_bom_line_id.project_bom_id', store=True)
     project_bom_line_id = fields.Many2one('project.mrp.bom.line', 'Project Bom Line', required=True, index=True)
     routing_id = fields.Many2one('mrp.routing', 'Routing', related='project_bom_line_id.project_bom_id.routing_id')
-    product_tmpl_id = fields.Many2one('product.template', 'Product Template')
+    product_tmpl_id = fields.Many2one('product.template', 'Product Template', related='product_id.product_tmpl_id')
     product_id = fields.Many2one('product.product', 'Product')
     product_uom_id = fields.Many2one('product.uom', 'Product Unit of Measure',
                                      default=_get_default_product_uom_id,
@@ -448,15 +439,52 @@ class ProjectMrpBomOperation(models.Model):
 
     @api.onchange('product_qty')
     def onchange_product_qty(self):
-        if self.project_bom_line_id:
-            self.project_bom_line_id.product_qty = sum([x.product_qty for x in self.project_bom_line_id.operation_ids])
+        if self.project_bom_line_id and not self._context.get('block_by_import'):
+            product_qty = sum([x.product_qty for x in self.project_bom_line_id.operation_ids])
+            self.project_bom_line_id.product_qty = product_qty
+
+    @api.onchange('product_tmpl_id')
+    def onchange_product_tmpl_id(self):
+        if not self._context.get('block_by_import'):
+            if self.product_tmpl_id:
+                return {'domain': {'product_id': [('product_tmpl_id', '=', self.product_tmpl_id)]}}
+            else:
+                return {'domain': {'product_id': []}}
 
     @api.onchange('product_id')
     def onchange_product_id(self):
         res = {}
-        if self.product_id:
+        if self.product_id and not self._context.get('block_by_import'):
             self.product_uom_id = self.product_id.uom_id.id
             res['domain'] = {'product_uom_id': [('category_id', '=', self.product_id.uom_id.category_id.id)]}
+            project_bom_id = self.project_bom_id
+            if self._context.get('default_project_bom_id') and not project_bom_id:
+                project_bom_id = self.env['project.mrp.bom'].browse(self._context['default_project_bom_id'])
+                self.project_bom_id = project_bom_id
+            project_bom_line_ids = self.env['project.mrp.bom.line']
+            product_tmpl_id = self.product_id.product_tmpl_id
+            product_type_id = product_tmpl_id.categ_id.get_product_type_id()
+
+            if product_tmpl_id.product_type_id:
+                product_type_id = product_tmpl_id.product_type_id
+            for bom_line in project_bom_id.project_bom_line_ids:
+                _logger.info("TEMPLATE %s" % bom_line.product_tmpl_id)
+                if bom_line.product_tmpl_id == product_tmpl_id:
+                    project_bom_line_ids |= bom_line
+            _logger.info("NEW ROW %s(%s)(%s)::%s" % (product_tmpl_id,
+                                                     product_type_id,
+                                                     project_bom_line_ids,
+                                                     project_bom_id.mapped('project_bom_line_ids').mapped(
+                                                         'product_tmpl_id')))
+            if not project_bom_line_ids:
+                project_bom_line_ids = self.project_bom_id.project_bom_line_ids.create({
+                    'product_tmpl_id': product_tmpl_id.id,
+                    'product_type_id': product_type_id and product_type_id.id or False,
+                    'product_uom_id': product_tmpl_id.uom_id.id,
+                    'product_qty': self.product_qty,
+                })
+            if self.project_bom_line_id != project_bom_line_ids[0]:
+                self.project_bom_line_id = project_bom_line_ids[0]
         return res
 
     @api.multi
