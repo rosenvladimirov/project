@@ -86,6 +86,19 @@
                                 <field name="note" class="oe_inline" placeholder="Write description ..."/>
                                 <div class="oe_clear"/>
                             </page>
+                            <page string="BoM's">
+                                <field name="bom_ids" nolabel="1">
+                                    <tree>
+                                        <field name="version"/>
+                                        <field name="code"/>
+                                        <field name="product_brand_id"/>
+                                        <field name="partner_id"/>
+                                        <field name="routing_id"/>
+                                        <field name="product_qty"/>
+                                        <field name="project_bom_id" invisible="1"/>
+                                    </tree>
+                                </field>
+                            </page>
                             <page string="Miscellaneous">
                                 <group>
                                     <group>

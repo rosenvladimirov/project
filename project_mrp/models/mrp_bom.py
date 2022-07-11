@@ -4,6 +4,9 @@ import statistics
 from itertools import groupby
 
 from odoo import api, fields, models, _
+import logging
+
+_logger = logging.getLogger(__name__)
 
 
 class MrpBom(models.Model):
@@ -20,11 +23,24 @@ class MrpBom(models.Model):
     #     return super(MrpBom, self).copy(default)
 
     @api.multi
+    def name_get(self):
+        res = super(MrpBom, self).name_get()
+        for record in self:
+            for inx, line in enumerate(res):
+                if res[inx][0] == record.id:
+                    version = ''
+                    if record.version:
+                        version = '[%s] ' % record.version
+                    # _logger.info("BOM INFO %s:%s:%s:[%s]%s" % (inx, line, record, version, res[inx][1]))
+                    res[inx] = (record.id, '%s%s' % (version, res[inx][1]))
+        return res
+
+    @api.multi
     def export_to_project(self):
         for record in self:
-            project_bom_id = self.env['project.mrp.bom'].search(
-                [('product_tmpl_id', '=', record.product_tmpl_id.id)])
-            if not record.project_bom_id and not project_bom_id:
+            bom_ids = record.product_tmpl_id.bom_ids.sorted(lambda r: r.sequence)
+            project_bom_id = self.env['project.mrp.bom'].search([('product_tmpl_id', '=', record.product_tmpl_id.id)])
+            if not project_bom_id:
                 bom_lines_ids = []
                 for product_tmpl_id, lines in groupby(
                     record.bom_line_ids.sorted(lambda r: r.product_id.product_tmpl_id.id),
@@ -32,7 +48,7 @@ class MrpBom(models.Model):
                     copy_lines = list(lines)
                     bom_line_ids = self.env['mrp.bom.line']
                     operation_ids = []
-                    for bom_line in sorted(copy_lines, key=lambda r: r.operation_id.name):
+                    for bom_line in sorted(copy_lines, key=lambda r: r.operation_id.name and r.operation_id.name or ''):
                         bom_line_ids |= bom_line
                         operation_ids.append((0, False, {
                             'name': "%s: %s" % (bom_line.operation_id.name, bom_line.product_id.display_name),
@@ -46,6 +62,7 @@ class MrpBom(models.Model):
                     product_type_id = product_tmpl_id.categ_id.get_product_type_id()
                     if product_tmpl_id.product_type_id:
                         product_type_id = product_tmpl_id.product_type_id
+                    # _logger.info("PRODUCT TYPE %s:%s" % (product_type_id, product_tmpl_id.display_name))
                     # product_qty = statistics.mean([x.product_qty for x in bom_line_ids])
                     product_qty = sum([x.product_qty for x in bom_line_ids])
                     bom_lines_ids.append((0, False, {
@@ -58,20 +75,23 @@ class MrpBom(models.Model):
                     }))
                 project_bom_id = self.env['project.mrp.bom']. \
                     with_context(dict(self._context, block_by_import=True)).create({
-                        'sequence': record.sequence,
-                        'bom_id': record.id,
-                        'product_tmpl_id': record.product_tmpl_id.id,
-                        'product_id': record.product_id and record.product_id.id or False,
-                        'code': record.code,
-                        # 'type': 'normal',
-                        'company_id': record.company_id.id,
-                        'product_qty': record.product_qty,
-                        'project_bom_line_ids': bom_lines_ids,
-                    })
-                for line in project_bom_id.project_bom_line_ids:
-                    for operation in line.operation_ids:
+                    'sequence': record.sequence,
+                    'bom_id': record.id,
+                    'routing_id': record.routing_id.id,
+                    'product_tmpl_id': record.product_tmpl_id.id,
+                    'product_id': record.product_id and record.product_id.id or False,
+                    'code': record.code,
+                    # 'type': 'normal',
+                    'company_id': record.company_id.id,
+                    'product_qty': record.product_qty,
+                    'project_bom_line_ids': bom_lines_ids,
+                })
+                for opr_line in project_bom_id.project_bom_line_ids:
+                    for operation in opr_line.operation_ids:
                         operation.project_bom_id = project_bom_id
-            record.project_bom_id = project_bom_id
+                for line in bom_ids:
+                    line.project_bom_id = project_bom_id
+                    line.sequence = int(line.version.split('.')[0]) * 1000 + int(line.version.split('.')[1]) * 10
             # for project_bom_line in project_bom_id.project_bom_line_ids:
             #     for line_bom in project_bom_line.bom_line_ids:
             #         line_bom.project_bom_line_id = project_bom_line.id

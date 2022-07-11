@@ -101,6 +101,12 @@ class ProjectMrpBom(models.Model):
                 self.product_id = False
 
     @api.multi
+    def action_version_control(self):
+        for record in self:
+            for line in record.bom_ids:
+                line.sequence = int(line.version.split('.')[0]) * 1000 + int(line.version.split('.')[1]) * 10
+
+    @api.multi
     def action_create_bom(self):
         for record in self:
             sub_version = len(record.bom_ids.ids) + 1
@@ -147,6 +153,7 @@ class ProjectMrpBom(models.Model):
     @api.multi
     def action_set_current_bom(self):
         for record in self:
+            record.action_version_control()
             record.bom_id.sequence = 9999
 
     @api.multi
