@@ -16,6 +16,15 @@
         <field name="model">project.task</field>
         <field name="inherit_id" ref="project.view_task_form2"/>
         <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button"
+                        icon="fa-first-order" type="object" name="action_stock_move_location"
+                        string="Ask Materials" groups="stock.group_stock_user"/>
+                <button class="oe_stat_button"
+                        icon="fa-truck" type="object" name="action_stock_picking"
+                        string="Stock pickings" groups="stock.group_stock_user"/>
+
+            </xpath>
             <field name="project_id" position="after">
                 <field name="analytic_account_id" groups="analytic.group_analytic_accounting"
                        attrs="{'required': [('project_id', '=', False)]}"/>

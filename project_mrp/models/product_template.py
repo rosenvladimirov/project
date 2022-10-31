@@ -18,9 +18,9 @@ class ProductCategory(models.Model):
         for record in self:
             product_type_id = record.product_type_id
             parent_id = record.parent_id
-            _logger.info("CATEG-1 %s" % parent_id)
+            # _logger.info("CATEG-1 %s" % parent_id)
             while parent_id:
-                _logger.info("CATEG %s" % parent_id)
+                # _logger.info("CATEG %s" % parent_id)
                 product_type_id = parent_id.product_type_id and parent_id.product_type_id or product_type_id
                 parent_id = parent_id.parent_id
         return product_type_id

@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright 2016 Pedro M. Baeza <pedro.baeza@tecnativa.com>
-     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo>
     <record model="ir.ui.view" id="bom_manage_variant_form">
         <field name="model">bom.manage.variant</field>
@@ -9,6 +7,27 @@
             <field name="routing_id" position="after">
                 <field name="project_bom_line_id" invisible="1"/>
             </field>
+            <xpath expr="//footer/button[@name='button_transfer_to_bom']" position="after">
+                <button name="button_transfer_to_bom"
+                        type="object"
+                        string="Transfer to Operation"/>
+<!--                        attrs="{'invisible': [('project_bom_line_id', '=', False)]}"-->
+<!--                />-->
+            </xpath>
+            <xpath expr="//group[@name='other']" position="replace">
+                <group>
+                    <group name="other">
+                        <field name="show_mrp_attributes" invisible="1"/>
+                        <field name="routing_id" invisible="1"/>
+                        <field name="operation_id" domain="[('routing_id', '=', routing_id)]"/>
+                    </group>
+                    <group name="project">
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="description"/>
+                    </group>
+                </group>
+            </xpath>
         </field>
     </record>
 </odoo>

@@ -19,10 +19,13 @@
         'product',
         "stock_account",
         "project_task_material",
+        "stock_move_location",
     ],
     "data": [
         "data/data.xml",
         "views/project_view.xml",
         "views/project_task_view.xml",
+        "views/stock_picking_views.xml",
+        "wizards/stock_move_location.xml"
     ],
 }

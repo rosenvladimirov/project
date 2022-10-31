@@ -83,6 +83,12 @@ class Task(models.Model):
         index=True,
         help='Default location to which materials are consumed.',
     )
+    stock_picking_ids = fields.Many2many(
+        comodel_name='stock.picking',
+        relation='project_task_stock_picking_rel',
+        column1='project_task_id',
+        column2='stock_picking_id',
+        string='Stock pickings')
 
     @api.multi
     def unlink_stock_move(self):
@@ -112,8 +118,7 @@ class Task(models.Model):
 
                 else:
                     if task.unlink_stock_move():
-                        if task.material_ids.mapped(
-                                'analytic_line_id'):
+                        if task.material_ids.mapped('analytic_line_id'):
                             raise exceptions.Warning(
                                 _("You can't move to a not consume stage if "
                                   "there are already analytic lines")
@@ -136,6 +141,22 @@ class Task(models.Model):
         for move in self.mapped('stock_move_ids'):
             move.quantity_done = move.product_uom_qty
         self.mapped('stock_move_ids')._action_done()
+
+    @api.multi
+    def action_stock_move_location(self):
+        # action = {'type': 'ir.actions.act_window_close'}
+        action = self.env.ref('stock_move_location.wiz_stock_move_location_action').read()[0]
+        action['context'] = dict(self._context,
+                                 task_ids=self.ids,
+                                 origin_location_disable=True, )
+        return action
+
+    @api.multi
+    def action_stock_picking(self):
+        # action = {'type': 'ir.actions.act_window_close'}
+        action = self.env.ref('stock.action_picking_tree_all').read()[0]
+        action['domain'] = [('task_ids', 'in', self.ids)]
+        return action
 
 
 class ProjectTaskMaterial(models.Model):
@@ -206,8 +227,8 @@ class ProjectTaskMaterial(models.Model):
         product = self.product_id
         company_id = self.env['res.company']._company_default_get(
             'account.analytic.line')
-        analytic_account = getattr(self.task_id, 'analytic_account_id', False)\
-            or self.task_id.project_id.analytic_account_id
+        analytic_account = getattr(self.task_id, 'analytic_account_id', False) \
+                           or self.task_id.project_id.analytic_account_id
         res = {
             'name': self.task_id.name + ': ' + product.name,
             'ref': self.task_id.name,

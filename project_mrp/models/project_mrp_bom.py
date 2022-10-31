@@ -101,6 +101,12 @@ class ProjectMrpBom(models.Model):
                 self.product_id = False
 
     @api.multi
+    def action_sort(self):
+        for record in self:
+            for line in record.project_bom_line_ids:
+                line.sequence = int(line.product_type_id.code or '0')
+
+    @api.multi
     def action_version_control(self):
         for record in self:
             for line in record.bom_ids:
@@ -174,6 +180,22 @@ class ProjectMrpBom(models.Model):
             return action
 
     @api.multi
+    def material_bom_line(self):
+        for record in self:
+            line_ids = self.env['project.mrp.bom.line']
+            for line in record.project_bom_line_ids:
+                line_ids |= line
+            action = self.env.ref('project_mrp.project_mrp_bom_line_form_action')
+            action = action.read()[0]
+            action.update({
+                'context': {
+                    'default_project_bom_id': record.id,
+                },
+                'domain': [('id', 'in', line_ids.ids)],
+            })
+            return action
+
+    @api.multi
     def unlink(self):
         for record in self:
             for operation in record.mapped('project_bom_line_ids').mapped('operation_ids'):
@@ -226,9 +248,9 @@ class ProjectMrpBomLine(models.Model):
     currency_id = fields.Many2one('res.currency', 'Currency', related='project_bom_id.company_id.currency_id')
 
     bom_line_ids = fields.Many2many('mrp.bom.line', string='Bom Line')
-    operation_ids = fields.One2many('project.mrp.bom.operation', 'project_bom_line_id', 'Operations',
+    operation_ids = fields.One2many('project.mrp.bom.operation', 'project_bom_line_id', string='Operations',
                                     ondelete='cascade')
-    ready_for_bom = fields.Boolean('Ready to use in BOM')
+    # ready_for_bom = fields.Boolean('Ready to use in BOM')
     copy_from_bom_id = fields.Many2one('mrp.bom', 'Copy from BOM', related='project_bom_id.bom_id.copy_from_bom_id')
     description = fields.Char('Description', translate=True)
 
@@ -243,7 +265,8 @@ class ProjectMrpBomLine(models.Model):
         for bom in self:
             # if bom.bom_line_ids.filtered(lambda x: x.product_id.product_tmpl_id == bom.product_tmpl_id):
             #     raise ValidationError(_('BoM line product %s should not be same as BoM product.') % bom.display_name)
-            if len(bom.project_bom_id.mapped('project_bom_line_ids').mapped('product_tmpl_id').filtered(lambda r: r == bom.product_tmpl_id).ids) > 1:
+            if len(bom.project_bom_id.mapped('project_bom_line_ids').mapped('product_tmpl_id').filtered(
+                lambda r: r == bom.product_tmpl_id).ids) > 1:
                 raise ValidationError(_('Project line product %s should be only '
                                         'present one time in project products list.') % bom.product_tmpl_id.name)
 
@@ -274,7 +297,12 @@ class ProjectMrpBomLine(models.Model):
                 product_type_id = product_tmpl_id.product_type_id
             if product_type_id:
                 self.product_type_id = product_type_id.id
+                self.sequence = int(product_type_id.code or '0')
         return res
+
+    @api.onchange('product_type_id')
+    def onchange_product_type_id(self):
+        self.sequence = int(self.product_type_id.code or '0')
 
     # @api.onchange('product_id')
     # def onchange_product_id(self):
@@ -318,31 +346,31 @@ class ProjectMrpBomLine(models.Model):
 
         self.price_unit = price_unit
 
-    @api.onchange('bom_line_ids')
-    def onchange_product_id(self):
-        for record in self:
-            if len(record.bom_line_ids.ids) > 0:
-                record.ready_for_bom = True
+    # @api.onchange('bom_line_ids')
+    # def onchange_product_id(self):
+    #     for record in self:
+    #         if len(record.bom_line_ids.ids) > 0:
+    #             record.ready_for_bom = True
 
     @api.multi
     def transfer_bom_line(self):
         for record in self:
-            if record.project_bom_id.work_added and record.project_bom_id.bom_id and record.ready_for_bom:
-                if record.copy_from_bom_id:
-                    for line in record.copy_from_bom_id.bom_line_ids. \
-                        filtered(lambda r: r.product_id.id in record.product_tmpl_id.product_variant_ids.ids):
-                        bom_line_id = self.env['mrp.bom.line'].create({
-                            'product_id': line.product_id.id,
-                            'product_uom_id': line.product_uom_id.id,
-                            'product_qty': line.product_qty,
-                            'sequence': record.sequence + line.sequence,
-                            'attribute_value_ids': [(6, False, line.attribute_value_ids.ids)],
-                            'operation_id': line.operation_id.id,
-                            # 'project_bom_line_id': record.id,
-                            'bom_id': record.project_bom_id.bom_id.id,
-                        })
-                        record.bom_line_ids |= bom_line_id
-            elif not record.project_bom_id.work_added and \
+            # if record.project_bom_id.work_added and record.project_bom_id.bom_id and record.ready_for_bom:
+            #     if record.copy_from_bom_id:
+            #         for line in record.copy_from_bom_id.bom_line_ids. \
+            #                 filtered(lambda r: r.product_id.id in record.product_tmpl_id.product_variant_ids.ids):
+            #             bom_line_id = self.env['mrp.bom.line'].create({
+            #                 'product_id': line.product_id.id,
+            #                 'product_uom_id': line.product_uom_id.id,
+            #                 'product_qty': line.product_qty,
+            #                 'sequence': record.sequence + line.sequence,
+            #                 'attribute_value_ids': [(6, False, line.attribute_value_ids.ids)],
+            #                 'operation_id': line.operation_id.id,
+            #                 # 'project_bom_line_id': record.id,
+            #                 'bom_id': record.project_bom_id.bom_id.id,
+            #             })
+            #             record.bom_line_ids |= bom_line_id
+            if not record.project_bom_id.work_added and \
                 record.project_bom_id.bom_id and len(record.bom_line_ids.ids) > 0:
                 bom_id = record.project_bom_id.bom_id.id
                 bom_line_ids = record.bom_line_ids.ids
@@ -363,15 +391,15 @@ class ProjectMrpBomLine(models.Model):
                     record.project_bom_id.action_create_bom()
                 mrp_product_tmpl_id = record.project_bom_id.product_tmpl_id \
                                       and record.project_bom_id.product_tmpl_id.id or False
-                product_tmpl_id = record.product_tmpl_id
+                product_tmpl_id = record.product_tmpl_id.id
                 bom_id = record.project_bom_id.bom_id.id
-                bom_line_ids = record.project_bom_id.bom_id.bom_line_ids.ids
+                # bom_line_ids = record.project_bom_id.bom_id.bom_line_ids.ids
                 action = self.env.ref('mrp_bom_multi_mgmt.action_bom_manage_variant')
                 action = action.read()[0]
                 action.update({
                     'context': {'default_mrp_product_tmpl_id': mrp_product_tmpl_id,
                                 'default_bom_id': bom_id,
-                                'default_bom_line_ids': bom_line_ids,
+                                # 'default_bom_line_ids': bom_line_ids,
                                 'default_product_tmpl_id': product_tmpl_id,
                                 'default_project_bom_line_id': record.id,
                                 'default_routing_id': record.project_bom_id.bom_id.routing_id.id,
@@ -395,6 +423,15 @@ class ProjectMrpBomLine(models.Model):
                 'domain': [('id', 'in', record.operation_ids.ids)],
             })
             return action
+
+    @api.multi
+    def get_price(self):
+        line_ids = self.env['project.mrp.bom.line']
+        action = self.env.ref('project_mrp.act_open_bom_get_purchase_price').read()[0]
+        for record in self:
+            line_ids |= record
+        action['active_ids'] = line_ids.ids
+        return action
 
     @api.model
     def create(self, values):

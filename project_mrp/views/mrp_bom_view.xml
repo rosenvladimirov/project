@@ -5,6 +5,13 @@
         <field name="model">mrp.bom</field>
         <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_approve" class="oe_highlight" attrs="{'invisible': ['|', ('state', '!=', 'confirmed'), ('id', '=', False)]}" string="Approve" groups="mrp.group_mrp_bom_manager" type="object" help="Approve this bom for using in manufacture orders."/>
+                    <button name="action_cancel" attrs="{'invisible': ['|', ('state', 'in', ['cancel', 'confirmed']), ('id', '=', False)]}" string="Cancel" groups="mrp.group_mrp_bom_manager" type="object"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+            </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="export_to_project"
                         icon="fa-exchange"

@@ -17,8 +17,11 @@
         'mrp_bom_multi_mgmt',
         'mrp_bom_component_menu',
         'inputmask_widget',
+        'sale',
+        'sale_product_set',
     ],
     'data': [
+        'security/mrp_bom_security.xml',
         'security/ir.model.access.csv',
         'views/project_mrp_bom_type_views.xml',
         'views/product_template_views.xml',
@@ -27,6 +30,8 @@
         'views/project_task_view.xml',
         'wizards/bom_manage_variant_view.xml',
         'wizards/bom_by_operation.xml',
+        'wizards/purchase_prices.xml',
+        'wizards/sale_order_create.xml',
         'views/project_mrp_bom_views.xml',
     ],
     'demo': [

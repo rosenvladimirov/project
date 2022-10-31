@@ -4,6 +4,7 @@ import statistics
 from itertools import groupby
 
 from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -15,6 +16,22 @@ class MrpBom(models.Model):
     project_bom_id = fields.Many2one('project.mrp.bom', 'Project BOM')
     version = fields.Char('Version', default='1.0')
     copy_from_bom_id = fields.Many2one('mrp.bom', 'Copy from BOM')
+    # product_type_id = fields.Many2one('project.product.types', related='product_tmpl_id.product_type_id')
+    # sequence_product_type_id = fields.Many2one('project.product.types',
+    #                                            related='product_tmpl_id.product_type_id.sequence')
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('waiting', 'Waiting Another Operation'),
+        ('confirmed', 'Waiting'),
+        ('assigned', 'Approved'),
+        ('cancel', 'Cancelled'),
+    ], string='Status', default='draft',
+        copy=False, index=True, readonly=True, track_visibility='onchange',
+        help=" * Draft: not confirmed yet and will not be scheduled until confirmed.\n"
+             " * Waiting Another Operation: waiting for another creator to make basic changes.\n"
+             " * Waiting: To creates all changes before to mark approved.\n"
+             " * Approve: Approve this bom from authorised peoples.\n"
+             " * Cancelled: has been cancelled, can't be confirmed anymore.")
 
     # @api.multi
     # def copy(self, default=None):
@@ -34,6 +51,30 @@ class MrpBom(models.Model):
                     # _logger.info("BOM INFO %s:%s:%s:[%s]%s" % (inx, line, record, version, res[inx][1]))
                     res[inx] = (record.id, '%s%s' % (version, res[inx][1]))
         return res
+
+    @api.onchange('sequence')
+    def onchange_sequence(self):
+        if self.sequence != 0 and self.state in ['waiting', 'assigned']:
+            self.state = 'confirmed'
+
+    @api.onchange('bom_line_ids')
+    def onchange_bom_line_ids(self):
+        if len(self.bom_line_ids.ids) > 0 and self.state == 'draft':
+            self.state = 'waiting'
+
+    @api.multi
+    def action_approve(self):
+        for record in self:
+            record.state = 'assigned'
+
+    @api.multi
+    def action_cancel(self):
+        for record in self:
+            production_ids = self.env['mrp.production'].search([('bom_id', '=', record.id)])
+            if production_ids:
+                raise UserError(_('Not possible то cancel used in production Bom'))
+            else:
+                record.state = 'cancel'
 
     @api.multi
     def export_to_project(self):
@@ -105,7 +146,8 @@ class MrpBom(models.Model):
                     record.project_bom_id.bom_id = bom_ids[-1]
         return super(MrpBom, self).unlink()
 
-# class MrpBomLine(models.Model):
-#     _inherit = 'mrp.bom.line'
-#
-#     project_bom_line_id = fields.Many2one('project.mrp.bom.line', 'Project Bom Line')
+
+class MrpBomLine(models.Model):
+    _inherit = 'mrp.bom.line'
+
+    product_id = fields.Many2one(track_visibility='onchange')
