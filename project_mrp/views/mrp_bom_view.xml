@@ -7,9 +7,11 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="before">
                 <header>
+                    <button name="action_confirmed" class="oe_highlight" attrs="{'invisible': ['|', ('state', 'in', ['assigned', 'cancel', 'confirmed']), ('id', '=', False)]}" string="Waiting" groups="mrp.group_mrp_bom_manager" type="object" help="Last before release bom for using in manufacture orders."/>
+                    <button name="action_waiting" class="oe_highlight" attrs="{'invisible': ['|', ('state', 'in', ['assigned', 'cancel', 'waiting']), ('id', '=', False)]}" string="Pre-BOM" groups="mrp.group_mrp_bom_manager" type="object" help="Pre bom for using in manufacture orders."/>
                     <button name="action_approve" class="oe_highlight" attrs="{'invisible': ['|', ('state', '!=', 'confirmed'), ('id', '=', False)]}" string="Approve" groups="mrp.group_mrp_bom_manager" type="object" help="Approve this bom for using in manufacture orders."/>
                     <button name="action_cancel" attrs="{'invisible': ['|', ('state', 'in', ['cancel', 'confirmed']), ('id', '=', False)]}" string="Cancel" groups="mrp.group_mrp_bom_manager" type="object"/>
-                    <field name="state" widget="statusbar"/>
+                    <field name="state" widget="statusbar" readonly="1"/>
                 </header>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
@@ -24,5 +26,33 @@
                 <field name="version" widget="mask" data-inputmask="'mask': '99.99'"/>
             </field>
         </field>
+    </record>
+    <record id="mrp_bom_kanban_view" model="ir.ui.view">
+        <field name="name">mrp.bom.kanban</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <field name="default_group_by">state</field>
+            </xpath>
+            <xpath expr="//field[@name='product_uom_id']" position="after">
+                <field name="version"/>
+                <field name="code"/>
+            </xpath>
+            <xpath expr="//t[@t-name='kanban-box']/div" position="inside">
+                <div class="o_kanban_record_bottom">
+                    <div class="oe_kanban_bottom_left text-muted">
+                        <span><t t-esc="record.version.value"/></span>
+                    </div>
+                    <div class="oe_kanban_bottom_right">
+                        <span><t t-esc="record.code.value"/></span>
+                    </div>
+                </div>
+            </xpath>
+
+        </field>
+    </record>
+    <record id="mrp.template_open_bom" model="ir.actions.act_window">
+        <field name="view_mode">tree,form,kanban</field>
     </record>
 </odoo>

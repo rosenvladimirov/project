@@ -26,12 +26,32 @@ class MrpBom(models.Model):
         ('assigned', 'Approved'),
         ('cancel', 'Cancelled'),
     ], string='Status', default='draft',
-        copy=False, index=True, readonly=True, track_visibility='onchange',
+        copy=False, index=True, readonly=False, track_visibility='onchange',
         help=" * Draft: not confirmed yet and will not be scheduled until confirmed.\n"
              " * Waiting Another Operation: waiting for another creator to make basic changes.\n"
              " * Waiting: To creates all changes before to mark approved.\n"
              " * Approve: Approve this bom from authorised peoples.\n"
              " * Cancelled: has been cancelled, can't be confirmed anymore.")
+
+    @api.multi
+    def sort_by_operation(self):
+        super(MrpBom, self).sort_by_operation()
+        for record in self:
+            # _logger.info("SORT BEFORE %s" % record.bom_line_ids)
+            if len(record.bom_line_ids.ids) > 0:
+                for operation_id, group_line in groupby(record.bom_line_ids, lambda r: r.operation_id):
+                    new_lines = list(group_line)
+                    for line in new_lines:
+                        if line.operation_id:
+                            get_product_type_id = line.product_id.product_tmpl_id.categ_id.get_product_type_id()
+                            if get_product_type_id.code:
+                                minor_version = int(get_product_type_id.code.replace('.', ''))
+                            else:
+                                minor_version = 0
+                            line.sequence = \
+                                line.operation_id.sequence*1000 + minor_version
+                        else:
+                            line.sequence = 999999999
 
     # @api.multi
     # def copy(self, default=None):
@@ -66,6 +86,16 @@ class MrpBom(models.Model):
     def action_approve(self):
         for record in self:
             record.state = 'assigned'
+
+    @api.multi
+    def action_confirmed(self):
+        for record in self:
+            record.state = 'confirmed'
+
+    @api.multi
+    def action_waiting(self):
+        for record in self:
+            record.state = 'waiting'
 
     @api.multi
     def action_cancel(self):
