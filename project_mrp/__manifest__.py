@@ -19,6 +19,8 @@
         'inputmask_widget',
         'sale',
         'sale_product_set',
+        'web_notify',
+        'project_task_material_stock',
     ],
     'data': [
         'security/mrp_bom_security.xml',
