@@ -3,7 +3,7 @@
     <record id="view_project_task_form_mrp_project" model="ir.ui.view">
         <field name="name">project.task.form.mrp.project</field>
         <field name="model">project.task</field>
-        <field name="inherit_id" ref="project_task_material.view_project_task_form_material"/>
+        <field name="inherit_id" ref="project_task_material_stock.edit_project_consume_material"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='materials']" position="inside">
                 <field name="mrp_product_tmpl_id"/>

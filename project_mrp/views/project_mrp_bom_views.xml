@@ -142,6 +142,11 @@
                                 class="oe_stat_button"
                                 string="Create Sale"
                                 type="action" context="{'default_project_bom_id': [(6, 0, active_ids)]}"/>
+                            <button name="store_standard_price"
+                                icon="fa-floppy-o"
+                                class="oe_stat_button"
+                                string="Store cost price"
+                                type="object"/>
                             <button name="toggle_work_added" type="object"
                                     class="oe_stat_button"
                                     icon="fa fa-caret-square-o-down"

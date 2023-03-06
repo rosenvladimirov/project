@@ -16,6 +16,7 @@
     "license": "AGPL-3",
     "installable": True,
     "depends": [
+        'project',
         'product',
         "stock_account",
         "project_task_material",

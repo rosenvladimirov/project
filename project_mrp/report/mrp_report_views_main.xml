@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <report
+            string="Production Order (short)"
+            id="action_report_production_order_short"
+            model="mrp.production"
+            name="project_mrp.report_mrporder"
+            file="project_mrp.report.mrp_production_templates"
+            report_type="qweb-pdf"
+            print_report_name="'Production Order - %s' % object.name"
+        />
+    </data>
+</odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="mrp_production_workcenter_form_view_inherit">
+        <field name="name">mrp.production.work.order.form</field>
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workcenter_form_view_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="inside">
+                <group>
+                    <field name="task_id"/>
+                    <field name="path"/>
+                    <field name="timesheet_ids" invisible="1"/>
+                </group>
+            </xpath>
+<!--            <xpath expr="//button[@name='action_view_invoice']" position="before">-->
+<!--               <button type="object" name="action_view_project_ids" class="oe_stat_button" icon="fa-puzzle-piece" string="Project(s) Overview" attrs="{'invisible': [('project_ids', '=', [])]}" groups="project.group_project_user">-->
+<!--                  <field name="project_ids" invisible="1"/>-->
+<!--               </button>-->
+<!--            </xpath>-->
+        </field>
+    </record>
+</odoo>

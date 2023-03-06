@@ -82,6 +82,11 @@ class ProjectMrpBom(models.Model):
         for record in self:
             record.work_added = not record.work_added
 
+    @api.multi
+    def store_standard_price(self):
+        for record in self:
+            record.product_tmpl_id.standard_price = record.amount_untaxed
+
     @api.onchange('product_uom_id')
     def onchange_product_uom_id(self):
         res = {}

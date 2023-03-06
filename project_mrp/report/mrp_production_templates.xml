@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_mrporder">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.internal_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        <div class="row">
+                            <div class="col-xs-12">
+                                <h2>Production Order # : <span t-field="o.name"/></h2>
+                            </div>
+                        </div>
+                        <div name="note12" class="row" id="clear-informations" t-if="'note1' in o._fields and (o.note1 and o.note1 != '&lt;p&gt;&lt;br&gt;&lt;/p&gt;')">
+                            <p t-if="o.note1">
+                                <span t-field="o.note1"/>
+                            </p>
+                        </div>
+                        <div class="row mt32 mb32">
+                            <div class="col-xs-3">
+                                <strong>Source Document:</strong><br/>
+                                <span t-field="o.origin"/>
+                            </div>
+                            <div class="col-xs-3">
+                                <strong>Product:</strong><br/>
+                                <span t-field="o.product_id"/>
+                            </div>
+                            <div class="col-xs-3">
+                                <strong>Quantity:</strong><br/>
+                                <span t-field="o.product_qty"/>
+                                <span t-field="o.product_uom_id.name" groups="product.group_uom"/>
+                            </div>
+                        </div>
+
+                        <div class="row mt32 mb32">
+                            <div class="col-xs-3">
+                                <strong>Scheduled Date:</strong><br/>
+                                <span t-field="o.date_planned_start"/><span t-if="o.date_planned_finished"> - <span t-field="o.date_planned_finished"/></span>
+                            </div>
+                            <div class="col-xs-3">
+                                <strong>Printing date:</strong><br/>
+                                <span t-esc="time.strftime('%Y-%m-%d')"
+                                      t-options='{"widget": "date"}'/>
+                            </div>
+                        </div>
+
+                        <div t-if="o.workorder_ids">
+                            <strong>Work Orders</strong>
+                            <table class="table table-condensed">
+                                <tr>
+                                    <td class="text-center"><strong>Name</strong></td>
+                                    <td class="text-center"><strong>WorkCenter</strong></td>
+                                    <td class="text-center"><strong>No. Of Minutes</strong></td>
+                                    <td class="text-center"><strong>Project Task</strong></td>
+                                    <td class="text-center"><strong>Path/Program</strong></td>
+                                </tr>
+                                <tr t-foreach="o.workorder_ids" t-as="line2">
+                                    <td class="text-center"><span t-field="line2.name"/></td>
+                                    <td class="text-center"><span t-field="line2.workcenter_id.name"/></td>
+                                    <td class="text-center"><span t-field="line2.duration_expected"/></td>
+                                    <td class="text-center"><span t-field="line2.task_id"/></td>
+                                    <td class="text-center"><span t-field="line2.path"/></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div name="note21" class="row mt8" id="clear-informations" t-if="'note2' in o._fields and (o.note2 and o.note2 != '&lt;p&gt;&lt;br&gt;&lt;/p&gt;')">
+                            <p t-if="o.note2">
+                                <span t-field="o.note2"/>
+                            </p>
+                        </div>
+                        <div class="oe_structure"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
