@@ -22,6 +22,7 @@
         'sale_product_set',
         'web_notify',
         'project_task_material_stock',
+        'hr_timesheet',
     ],
     'data': [
         'security/mrp_bom_security.xml',
@@ -32,6 +33,7 @@
         'views/mrp_routing_views.xml',
         'views/mrp_workorder_views.xml',
         'views/report_project_bom_views.xml',
+        'views/hr_timesheet_views.xml',
         'report/mrp_production_templates.xml',
         'report/mrp_report_views_main.xml',
         # 'views/project_task_view.xml',
