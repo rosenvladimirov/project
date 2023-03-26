@@ -67,6 +67,16 @@ class ProjectMrpBom(models.Model):
     amount_untaxed = fields.Monetary(string='Untaxed Amount', store=True, readonly=True, compute='_amount_all',
                                      track_visibility='always')
     currency_id = fields.Many2one('res.currency', 'Currency', related='company_id.currency_id')
+    parent_ids = fields.Many2many('project.mrp.bom',
+                                  relation='project_mrp_bom_family',
+                                  column1='parent_id',
+                                  column2='child_id',
+                                  string='Parents')
+    child_ids = fields.Many2many('project.mrp.bom',
+                                 relation='project_mrp_bom_family',
+                                 column1='child_id',
+                                 column2='parent_id',
+                                 string='Parents')
     note = fields.Text('Note', translate=True)
 
     @api.multi

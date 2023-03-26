@@ -9,8 +9,12 @@
                 <group>
                     <field name="task_id"/>
                     <field name="path"/>
-                    <field name="timesheet_ids" invisible="1"/>
                 </group>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Timesheet" attrs="{'invisible': [('timesheet_ids', '=', [])]}">
+                    <field name="timesheet_ids" context="{'default_task_id': task_id}" attrs="{'readonly': [('state', 'in', ['done', 'cancel', 'pending'])]}"/>
+                </page>
             </xpath>
 <!--            <xpath expr="//button[@name='action_view_invoice']" position="before">-->
 <!--               <button type="object" name="action_view_project_ids" class="oe_stat_button" icon="fa-puzzle-piece" string="Project(s) Overview" attrs="{'invisible': [('project_ids', '=', [])]}" groups="project.group_project_user">-->

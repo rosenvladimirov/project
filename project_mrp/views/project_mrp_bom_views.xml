@@ -204,6 +204,34 @@
                                 <field name="note" class="oe_inline" placeholder="Write description ..."/>
                                 <div class="oe_clear"/>
                             </page>
+                            <page string="Child Projects" attrs="{'invisible': [('child_ids', '=', [])]}">
+                                <field name="child_ids">
+                                    <tree>
+                                        <field name="active" invisible="1"/>
+                                        <field name="sequence" invisible="1"/>
+                                        <field name="task_id"/>
+                                        <field name="product_tmpl_id"/>
+                                        <field name="product_id"/>
+                                        <field name="code"/>
+                                        <field name="product_qty"/>
+                                        <field name="product_uom_id" groups="product.group_uom"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Parent Projects" attrs="{'invisible': [('parent_ids', '=', [])]}">
+                                <field name="parent_ids">
+                                    <tree>
+                                        <field name="active" invisible="1"/>
+                                        <field name="sequence" invisible="1"/>
+                                        <field name="task_id"/>
+                                        <field name="product_tmpl_id"/>
+                                        <field name="product_id"/>
+                                        <field name="code"/>
+                                        <field name="product_qty"/>
+                                        <field name="product_uom_id" groups="product.group_uom"/>
+                                    </tree>
+                                </field>
+                            </page>
                             <page string="BoM's">
                                 <field name="bom_ids" nolabel="1">
                                     <tree>
