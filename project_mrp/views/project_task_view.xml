@@ -3,7 +3,7 @@
     <record id="view_project_task_form_mrp_project" model="ir.ui.view">
         <field name="name">project.task.form.mrp.project</field>
         <field name="model">project.task</field>
-        <field name="inherit_id" ref="project_task_material_stock.edit_project_consume_material"/>
+        <field name="inherit_id" ref="project_task_material_stock.view_project_task_form_material"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='materials']" position="inside">
                 <field name="mrp_product_tmpl_id"/>
@@ -32,6 +32,12 @@
                         attrs="{'invisible': [('project_mrp_count', '=', 0)]}">
                         <field name="project_mrp_count" widget="statinfo" string="Project Bom's"/>
                 </button>
+            </xpath>
+<!--            <xpath expr="//field[@name='user_id']" position="after">-->
+<!--                <field name="employee_id" options="{'no_quick_create': True,'no_create_edit': True}"/>-->
+<!--            </xpath>-->
+            <xpath expr="//field[@name='tag_ids']" position="after">
+                <field name="workorder_id" options="{'no_quick_create': True,'no_create_edit': True}"/>
             </xpath>
         </field>
     </record>

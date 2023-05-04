@@ -8,5 +8,5 @@ class MrpRoutingWorkcenter(models.Model):
     _inherit = 'mrp.routing.workcenter'
 
     task_id = fields.Many2one('project.task', 'Project Task')
+    task_type_id = fields.Many2one('project.task.type', 'Tasks Stage')
     path = fields.Char('Path/Program')
-

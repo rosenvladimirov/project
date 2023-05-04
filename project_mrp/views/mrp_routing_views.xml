@@ -8,6 +8,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//tree/field[@name='company_id']" position="before">
                     <field name="task_id"/>
+                    <field name="task_type_id"/>
                     <field name="path"/>
                 </xpath>
             </field>
@@ -19,6 +20,7 @@
             <field name="arch" type="xml">
                 <field name="time_mode" position="before">
                     <field name="task_id"/>
+                    <field name="task_type_id"/>
                     <field name="path"/>
                 </field>
             </field>
