@@ -268,6 +268,7 @@ class ProjectMrpBomLine(models.Model):
     # ready_for_bom = fields.Boolean('Ready to use in BOM')
     copy_from_bom_id = fields.Many2one('mrp.bom', 'Copy from BOM', related='project_bom_id.bom_id.copy_from_bom_id')
     description = fields.Char('Description', translate=True)
+    editable = fields.Boolean('Editable')
 
     _sql_constraints = [
         ('bom_qty_zero', 'CHECK (product_qty>=0)', 'All product quantities must be greater or equal to 0.\n'

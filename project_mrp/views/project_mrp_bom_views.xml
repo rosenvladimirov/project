@@ -158,6 +158,7 @@
                         <group>
                             <group>
                                 <field name="product_tmpl_id" context="{'default_type': 'product'}"/>
+                                <field name="product_id" domain="[('product_tmpl_id', '=', product_tmpl_id)]"/>
                                 <field name="task_id" options="{'no_create': True}"/>
                                 <label for="product_qty" string="Quantity"/>
                                 <div class="o_row">
